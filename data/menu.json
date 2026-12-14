@@ -39,7 +39,7 @@
           "name": "İstavrit",
           "price": 200,
           "emoji": "🐟",
-          "available": true
+          "available": false
         },
         {
           "id": "u3",
