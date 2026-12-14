@@ -1,78 +1,67 @@
 (function () {
   "use strict";
 
-  var MENU = window.MENU;
-  var CUR = MENU.restaurant.currency || "₺";
+  var Q = window.QR, esc = Q.esc;
+  var MENU = null;
   var screens = ["welcome", "home", "category"];
   var $ = function (id) { return document.getElementById(id); };
-  var highlightCat = MENU.categories.filter(function (c) { return c.highlight; })[0];
 
-  function esc(s) {
-    return String(s).replace(/[&<>"']/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-    });
-  }
-
-  function fmt(p) {
-    return Number(p).toLocaleString("tr-TR") + "<small>" + esc(CUR) + "</small>";
-  }
-
-  function norm(s) {
-    return String(s).toLocaleLowerCase("tr-TR")
-      .replace(/ı/g, "i").replace(/ş/g, "s").replace(/ğ/g, "g")
-      .replace(/ü/g, "u").replace(/ö/g, "o").replace(/ç/g, "c");
-  }
-
-  function fullName(item) {
-    return item.name + (item.note ? " (" + item.note + ")" : "");
-  }
+  function cur() { return (MENU && MENU.restaurant.currency) || "₺"; }
+  function fmt(p) { return Q.money(p) + "<small>" + esc(cur()) + "</small>"; }
 
   /* Görsel: fotoğraf varsa fotoğraf, yüklenemezse emoji */
-  function thumb(item, cat, cls) {
-    var emoji = '<span class="thumb-emoji" aria-hidden="true">' + (item.emoji || cat.icon) + "</span>";
+  function thumb(item, cat) {
+    var emoji = '<span class="thumb-emoji" aria-hidden="true">' + esc(item.emoji || cat.icon) + "</span>";
     var img = item.image
-      ? '<img src="' + esc(item.image) + '" alt="' + esc(fullName(item)) + '" loading="lazy" ' +
-        'onload="this.parentNode.classList.add(\'has-img\')" onerror="this.remove()">'
+      ? '<img src="' + esc(item.image) + '" alt="' + esc(item.name + (item.note ? " (" + item.note + ")" : "")) +
+        '" loading="lazy" onload="this.parentNode.classList.add(\'has-img\')" onerror="this.remove()">'
       : "";
-    return '<div class="' + (cls || "thumb") + '">' + emoji + img + "</div>";
+    var stamp = item.available === false ? '<span class="stamp">Tükendi</span>' : "";
+    return '<div class="thumb">' + emoji + img + stamp + "</div>";
+  }
+
+  function priceHTML(item) {
+    if (Q.hasDiscount(item)) {
+      return '<div class="price discounted">' +
+        '<span class="disc-badge">%' + Q.discountPercent(item) + " İndirim</span>" +
+        "<s>" + fmt(item.price) + "</s>" +
+        "<b>" + fmt(Q.finalPrice(item)) + "</b></div>";
+    }
+    return '<div class="price">' + fmt(item.price) + "</div>";
   }
 
   function itemHTML(item, cat, showCat) {
-    var featured = item.contents && item.contents.length;
-    var cls = "item" + (featured ? " featured" : "") + (item.available === false ? " soldout" : "") +
-      (cat.highlight ? " star" : "");
+    var contents = item.contents && item.contents.length;
+    var soldout = item.available === false;
+    var cls = "item" + (contents ? " featured" : "") + (soldout ? " soldout" : "") + (cat.highlight ? " star" : "");
     var note = item.note ? '<span class="note">' + esc(item.note) + "</span>" : "";
-    var label = showCat ? '<p class="cat-label">' + cat.icon + " " + esc(cat.name) + "</p>" : "";
+    var label = showCat ? '<p class="cat-label">' + esc(cat.icon) + " " + esc(cat.name) + "</p>" : "";
     var badge = cat.highlight ? '<span class="badge">⭐ Öne Çıkan</span>' : "";
-    var contents = featured
+    var soldBadge = soldout ? '<span class="soldout-tag">Tükendi</span>' : "";
+    var list = contents
       ? '<ul class="contents">' + item.contents.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>"
       : "";
 
     return '<article class="' + cls + '">' +
       thumb(item, cat) +
-      '<div class="item-main">' + badge + "<h3>" + esc(item.name) + note + "</h3>" + label + "</div>" +
-      '<div class="price">' + fmt(item.price) + "</div>" + contents + "</article>";
+      '<div class="item-main">' + badge + soldBadge + "<h3>" + esc(item.name) + note + "</h3>" + label + "</div>" +
+      priceHTML(item) + list + "</article>";
   }
 
-  /* ---------- Öne Çıkanlar vitrini ---------- */
-  function renderShowcase() {
-    if (!highlightCat) return;
-    var href = "#k/" + encodeURIComponent(highlightCat.id);
-    var cards = highlightCat.items.map(function (it) {
-      return '<a class="feat-card" href="' + href + '">' +
-        thumb(it, highlightCat, "feat-img") +
-        '<div class="feat-body">' +
-        "<h3>" + esc(it.name) + "</h3>" +
-        (it.note ? '<span class="feat-note">' + esc(it.note) + "</span>" : "") +
-        '<span class="feat-price">' + fmt(it.price) + "</span>" +
-        "</div></a>";
-    }).join("");
-
-    $("showcase").innerHTML =
-      '<div class="showcase-head"><h2>' + highlightCat.icon + " " + esc(highlightCat.name) + "</h2>" +
-      '<a href="' + href + '">Tümü →</a></div>' +
-      '<div class="feat-strip">' + cards + "</div>";
-    $("showcase").hidden = false;
+  /* ---------- Sayfa metinleri ---------- */
+  function renderTexts() {
+    var p = MENU.pages || {}, w = p.welcome || {}, m = p.menu || {};
+    if (w.eyebrow != null) $("wEyebrow").textContent = w.eyebrow;
+    if (w.title != null) $("wTitle").innerHTML = Q.multiline(w.title);
+    if (w.lead != null) $("wLead").innerHTML = Q.multiline(w.lead);
+    if (w.button != null) $("wButton").textContent = w.button;
+    if (m.title != null) $("menuTitle").textContent = m.title;
+    if (m.searchPlaceholder != null) $("search").placeholder = m.searchPlaceholder;
+    if (p.footer != null) {
+      Array.prototype.forEach.call(document.querySelectorAll("[data-footer]"), function (el) {
+        el.textContent = p.footer;
+      });
+    }
   }
 
   /* ---------- Kategori ızgarası ---------- */
@@ -84,12 +73,12 @@
           .filter(function (n, i, a) { return a.indexOf(n) === i; }).join(" · ");
         return '<a class="cat-card hl" href="' + href + '">' +
           '<span class="hl-tag">Şefin Önerisi</span>' +
-          '<span class="emoji" aria-hidden="true">' + c.icon + "</span>" +
+          '<span class="emoji" aria-hidden="true">' + esc(c.icon) + "</span>" +
           '<span class="name">' + esc(c.name) + "</span>" +
           '<span class="count">' + esc(names) + "</span></a>";
       }
       return '<a class="cat-card" href="' + href + '">' +
-        '<span class="emoji" aria-hidden="true">' + c.icon + "</span>" +
+        '<span class="emoji" aria-hidden="true">' + esc(c.icon) + "</span>" +
         '<span class="name">' + esc(c.name) + "</span>" +
         '<span class="count">' + c.items.length + " çeşit</span></a>";
     }).join("");
@@ -97,14 +86,15 @@
 
   /* ---------- Arama ---------- */
   function renderSearch() {
-    var q = norm($("search").value.trim());
+    if (!MENU) return;
+    var q = Q.norm($("search").value.trim());
     var grid = $("grid"), results = $("results");
     if (!q) { grid.hidden = false; results.hidden = true; return; }
 
     var html = [];
     MENU.categories.forEach(function (c) {
       c.items.forEach(function (it) {
-        var hay = norm(it.name + " " + (it.note || "") + " " + (it.contents || []).join(" ") + " " + c.name);
+        var hay = Q.norm(it.name + " " + (it.note || "") + " " + (it.contents || []).join(" ") + " " + c.name);
         if (hay.indexOf(q) !== -1) html.push(itemHTML(it, c, true));
       });
     });
@@ -124,12 +114,13 @@
     $("chips").innerHTML = MENU.categories.map(function (c) {
       return '<a class="chip' + (c.id === id ? " active" : "") + (c.highlight ? " chip-hl" : "") +
         '" href="#k/' + encodeURIComponent(c.id) + '">' +
-        '<span aria-hidden="true">' + c.icon + "</span>" + esc(c.name) + "</a>";
+        '<span aria-hidden="true">' + esc(c.icon) + "</span>" + esc(c.name) + "</a>";
     }).join("");
 
     $("catList").innerHTML =
-      '<div class="section-head"><span aria-hidden="true">' + cat.icon + "</span>" + esc(cat.name) + "</div>" +
-      cat.items.map(function (it) { return itemHTML(it, cat); }).join("");
+      '<div class="section-head"><span aria-hidden="true">' + esc(cat.icon) + "</span>" + esc(cat.name) + "</div>" +
+      (cat.items.length ? cat.items.map(function (it) { return itemHTML(it, cat); }).join("")
+                        : '<p class="empty">Bu kategoride henüz ürün yok.</p>');
     return true;
   }
 
@@ -140,7 +131,7 @@
     $("lbCaption").textContent = img.alt;
     $("lightbox").hidden = false;
   }
-  function closeLightbox() { $("lightbox").hidden = true; $("lbImg").src = ""; }
+  function closeLightbox() { $("lightbox").hidden = true; $("lbImg").removeAttribute("src"); }
 
   document.addEventListener("click", function (e) {
     var t = e.target.closest(".item .thumb.has-img");
@@ -150,32 +141,53 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeLightbox(); });
 
   /* ---------- Yönlendirme ---------- */
-  function show(name) {
+  function show(name, keepScroll) {
     closeLightbox();
     screens.forEach(function (s) { $(s).hidden = s !== name; });
-    window.scrollTo(0, 0);
+    if (!keepScroll) window.scrollTo(0, 0);
   }
 
-  function route() {
+  function route(keepScroll) {
     var h = location.hash;
+    var name = MENU ? MENU.restaurant.name : document.title;
     if (h.indexOf("#k/") === 0) {
+      if (!MENU) { show("home", keepScroll); return; }
       if (renderCategory(decodeURIComponent(h.slice(3)))) {
-        show("category");
+        show("category", keepScroll);
         var chips = $("chips"), active = chips.querySelector(".active");
         if (active) chips.scrollLeft = active.offsetLeft - (chips.clientWidth - active.offsetWidth) / 2;
       }
     } else if (h === "#menu") {
-      document.title = "Menü · " + MENU.restaurant.name;
-      show("home");
+      document.title = "Menü · " + name;
+      show("home", keepScroll);
     } else {
-      document.title = MENU.restaurant.name + " · Menü";
-      show("welcome");
+      document.title = name;
+      show("welcome", keepScroll);
     }
   }
 
-  renderShowcase();
-  renderGrid();
+  /* ---------- Veri yükleme ---------- */
+  function load(isRefresh) {
+    return fetch("data/menu.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (data) {
+        MENU = data;
+        renderTexts();
+        renderGrid();
+        renderSearch();
+        route(isRefresh);
+      })
+      .catch(function () {
+        if (!isRefresh) $("grid").innerHTML = '<p class="empty">Menü yüklenemedi. Lütfen sayfayı yenileyin.</p>';
+      });
+  }
+
   $("search").addEventListener("input", renderSearch);
-  window.addEventListener("hashchange", route);
-  route();
+  window.addEventListener("hashchange", function () { route(false); });
+  /* Sayfaya geri dönüldüğünde güncel menüyü (fiyat, tükendi) yeniden çek */
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible" && MENU) load(true);
+  });
+  route(false);
+  load(false);
 })();

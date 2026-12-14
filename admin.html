@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#1f2a44">
+  <title>Yönetim Paneli · QR Menü</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+  <!-- GİRİŞ -->
+  <section id="login" class="login">
+    <form id="loginForm" class="login-card" autocomplete="off">
+      <h1>Yönetim Paneli</h1>
+      <p class="muted">Menüdeki değişiklikler GitHub deposuna kaydedilir ve yaklaşık 1 dakika içinde sitede görünür.</p>
+
+      <label>GitHub kullanıcı adı
+        <input id="lgOwner" required spellcheck="false" autocapitalize="off">
+      </label>
+      <label>Depo adı
+        <input id="lgRepo" required spellcheck="false" autocapitalize="off">
+      </label>
+      <label>Erişim anahtarı (token)
+        <input id="lgToken" type="password" required spellcheck="false" autocapitalize="off" placeholder="github_pat_…">
+      </label>
+      <label class="check"><input id="lgRemember" type="checkbox" checked> Bu cihazda beni hatırla</label>
+
+      <button class="btn primary block" type="submit">Giriş Yap</button>
+      <button class="btn ghost block" type="button" id="localBtn" hidden>Yerel önizleme (yayınlamadan dene)</button>
+      <p id="lgError" class="error" hidden></p>
+
+      <details class="help">
+        <summary>Erişim anahtarı nasıl alınır?</summary>
+        <ol>
+          <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained token oluştur</a> sayfasını açın.</li>
+          <li><b>Repository access</b> bölümünde <b>Only select repositories</b> seçip yalnızca menü deposunu seçin.</li>
+          <li><b>Permissions → Contents</b> iznini <b>Read and write</b> yapın.</li>
+          <li>Oluşturulan anahtarı kopyalayıp buraya yapıştırın.</li>
+        </ol>
+        <p class="muted">Anahtar yalnızca bu tarayıcıda saklanır, başka hiçbir yere gönderilmez (yalnızca GitHub'a).</p>
+      </details>
+    </form>
+  </section>
+
+  <!-- PANEL -->
+  <div id="app" hidden>
+    <header class="appbar">
+      <div class="appbar-title">
+        <strong>Yönetim Paneli</strong>
+        <span id="dirtyPill" class="pill" hidden></span>
+        <span id="modePill" class="pill warn" hidden>Yerel mod</span>
+      </div>
+      <div class="appbar-actions">
+        <a id="viewSite" class="btn ghost sm" href="./" target="_blank" rel="noopener">Siteyi Aç</a>
+        <button id="logoutBtn" class="btn ghost sm" type="button">Çıkış</button>
+        <button id="publishBtn" class="btn primary" type="button" disabled>Yayınla</button>
+      </div>
+    </header>
+
+    <nav class="tabs" id="tabs">
+      <button data-tab="edit" class="active"><span aria-hidden="true">✏️</span>Düzenleme</button>
+      <button data-tab="images"><span aria-hidden="true">🖼️</span>Resimler</button>
+      <button data-tab="prices"><span aria-hidden="true">🏷️</span>Fiyat</button>
+      <button data-tab="stock"><span aria-hidden="true">🚫</span>Tükenme</button>
+    </nav>
+
+    <main class="main">
+      <section id="panel-edit" class="panel"></section>
+      <section id="panel-images" class="panel" hidden></section>
+      <section id="panel-prices" class="panel" hidden></section>
+      <section id="panel-stock" class="panel" hidden></section>
+    </main>
+  </div>
+
+  <input id="fileInput" type="file" accept="image/*" hidden>
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="js/common.js"></script>
+  <script src="js/github.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

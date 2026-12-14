@@ -12,16 +12,29 @@ Mobil uyumlu, kategorilere ayrılmış dijital menü. Masaya konan QR kod bu sit
 - Telefonun geri tuşu çalışır; her kategorinin kendi adresi var (örn. `#k/tatli`)
 - Kurulum ya da derleme gerekmez: düz HTML, CSS ve JavaScript
 
-## Menüyü güncelleme
+## Yönetim paneli
 
-Ürünler ve fiyatlar yalnızca [`js/menu-data.js`](js/menu-data.js) dosyasında bulunur.
-Fiyatı değiştirip dosyayı kaydedin ve GitHub'a gönderin; site bir iki dakika içinde güncellenir.
+Menüyü yönetmek için **https://familyc0mp.github.io/qr-menu/admin.html** adresini açın.
 
-```js
-{ name: "Adana Dürüm", price: 220 }
-{ name: "Kasap Köfte Dürüm", note: "5 Adet", price: 220 }
-{ name: "Kuzu İncik", price: 560, available: false }   // "Tükendi" olarak görünür
-```
+| Sekme | Ne yapılır |
+|---|---|
+| ✏️ Düzenleme | Karşılama sayfası ve menü sayfası metinleri; kategori ve ürün ekleme, silme, sıralama |
+| 🖼️ Resimler | Ürün fotoğrafı yükleme, değiştirme, kaldırma (otomatik kare kırpılır, 800×800) |
+| 🏷️ Fiyat | Fiyat düzenleme, yüzde ya da sabit fiyatla indirim, toplu zam/indirim |
+| 🚫 Tükenme | Tükenen ürünleri işaretleme; menüde "Tükendi" damgasıyla görünür |
+
+Değişiklikler **Yayınla** düğmesiyle tek seferde GitHub'a kaydedilir ve yaklaşık 1 dakika içinde sitede görünür.
+
+### Giriş için erişim anahtarı (bir kez yapılır)
+
+1. https://github.com/settings/personal-access-tokens/new adresinde yeni bir *fine-grained token* oluşturun.
+2. **Repository access → Only select repositories** ile yalnızca `qr-menu` deposunu seçin.
+3. **Permissions → Contents** iznini **Read and write** yapın.
+4. Anahtarı panelin giriş ekranına yapıştırın. Anahtar yalnızca o tarayıcıda saklanır.
+
+## Menü verisi
+
+Tüm içerik [`data/menu.json`](data/menu.json) dosyasındadır; panel bu dosyayı düzenler. Elle de düzenlenebilir.
 
 ## Yerelde çalıştırma
 
@@ -35,12 +48,3 @@ Ardından tarayıcıda http://localhost:5173 adresini açın.
 
 Canlı adres için herhangi bir QR kod oluşturucuyla kod üretip masalara koyabilirsiniz.
 Adres değişmediği sürece menüyü güncellemek için QR kodu yeniden basmanız gerekmez.
-
-## Ürün fotoğrafları
-
-Fotoğrafları `img/` klasörüne koymanız yeterli; hangi ürünün hangi dosya adını beklediği [`img/README.md`](img/README.md) dosyasında listelenir.
-Fotoğrafı olmayan ürünlerde emoji görünür. Fotoğrafa dokunulduğunda büyütülerek açılır.
-
-## Öne Çıkanlar
-
-`js/menu-data.js` içinde `highlight: true` olan kategori, hoş geldiniz ekranında vitrin olarak ve kategori sayfasında en üstte vurgulu kart olarak gösterilir.

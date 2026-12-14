@@ -27,13 +27,12 @@
           <path d="M58 8c9 6 12 20 11 40h-6.5v60h-5V8z"/>
         </g>
       </svg>
-      <p class="eyebrow">Hoş Geldiniz</p>
-      <h1 class="brand">Yıldız<br>Lezzet Günleri</h1>
+      <p class="eyebrow" id="wEyebrow">Hoş Geldiniz</p>
+      <h1 class="brand" id="wTitle">Yıldız<br>Lezzet Günleri</h1>
       <div class="ornament" aria-hidden="true"><span></span><i>◆</i><span></span></div>
-      <p class="lead">Çorbadan ızgaraya, dönerden tatlıya…<br>Menümüzü keşfetmek için dokunun.</p>
-      <a href="#menu" class="btn">Menüyü Görüntüle <span aria-hidden="true">→</span></a>
-      <section id="showcase" class="showcase" hidden aria-label="Öne çıkanlar"></section>
-      <p class="sign">Afiyet olsun</p>
+      <p class="lead" id="wLead">Çorbadan ızgaraya, dönerden tatlıya…<br>Menümüzü keşfetmek için dokunun.</p>
+      <a href="#menu" class="btn"><span id="wButton">Menüyü Görüntüle</span> <span aria-hidden="true">→</span></a>
+      <p class="sign" data-footer>Afiyet olsun</p>
     </div>
   </section>
 
@@ -41,7 +40,7 @@
   <section id="home" class="screen" hidden aria-label="Kategoriler">
     <header class="topbar">
       <a href="#" class="icon-btn" aria-label="Hoş geldiniz sayfasına dön">←</a>
-      <h2 class="topbar-title">Menü</h2>
+      <h2 class="topbar-title" id="menuTitle">Menü</h2>
       <span class="icon-btn ghost"></span>
     </header>
     <div class="container">
@@ -49,9 +48,9 @@
         <span aria-hidden="true">🔍</span>
         <input id="search" type="search" placeholder="Ürün ara… (örn. adana, ayran)" autocomplete="off">
       </label>
-      <div id="grid" class="grid"></div>
+      <div id="grid" class="grid"><p class="empty">Menü yükleniyor…</p></div>
       <div id="results" class="list" hidden></div>
-      <p class="sign small">Afiyet olsun</p>
+      <p class="sign small" data-footer>Afiyet olsun</p>
     </div>
   </section>
 
@@ -76,7 +75,7 @@
     <p id="lbCaption"></p>
   </div>
 
-  <script src="js/menu-data.js"></script>
+  <script src="js/common.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

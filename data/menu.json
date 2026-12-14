@@ -1,0 +1,331 @@
+{
+  "restaurant": {
+    "name": "Yıldız Lezzet Günleri",
+    "currency": "₺"
+  },
+  "pages": {
+    "welcome": {
+      "eyebrow": "Hoş Geldiniz",
+      "title": "Yıldız\nLezzet Günleri",
+      "lead": "Çorbadan ızgaraya, dönerden tatlıya…\nMenümüzü keşfetmek için dokunun.",
+      "button": "Menüyü Görüntüle"
+    },
+    "menu": {
+      "title": "Menü",
+      "searchPlaceholder": "Ürün ara… (örn. adana, ayran)"
+    },
+    "footer": "Afiyet olsun"
+  },
+  "categories": [
+    {
+      "id": "one-cikanlar",
+      "name": "Öne Çıkanlar",
+      "icon": "⭐",
+      "highlight": true,
+      "items": [
+        {
+          "id": "u1",
+          "name": "Hamsi Tava",
+          "price": 300,
+          "emoji": "🐟",
+          "available": true
+        },
+        {
+          "id": "u2",
+          "name": "İstavrit",
+          "price": 200,
+          "emoji": "🐟",
+          "available": true
+        },
+        {
+          "id": "u3",
+          "name": "Fred Chicken",
+          "note": "Orta Boy",
+          "price": 400,
+          "emoji": "🍗",
+          "available": true
+        },
+        {
+          "id": "u4",
+          "name": "Fred Chicken",
+          "note": "Aile Boy",
+          "price": 750,
+          "emoji": "🍗",
+          "available": true
+        }
+      ]
+    },
+    {
+      "id": "corba",
+      "name": "Çorbalar",
+      "icon": "🍲",
+      "items": [
+        {
+          "id": "u5",
+          "name": "Arabaşı Çorbası",
+          "price": 140,
+          "emoji": "🍲",
+          "available": true
+        },
+        {
+          "id": "u6",
+          "name": "Gerdan Çorbası",
+          "price": 140,
+          "emoji": "🍲",
+          "available": true
+        }
+      ]
+    },
+    {
+      "id": "izgara",
+      "name": "Izgara",
+      "icon": "🔥",
+      "items": [
+        {
+          "id": "u7",
+          "name": "Adana Dürüm",
+          "price": 220,
+          "emoji": "🌯",
+          "available": true
+        },
+        {
+          "id": "u8",
+          "name": "Adana Porsiyon",
+          "price": 280,
+          "emoji": "🍢",
+          "available": true
+        },
+        {
+          "id": "u9",
+          "name": "Kasap Köfte Dürüm",
+          "note": "5 Adet",
+          "price": 220,
+          "emoji": "🌯",
+          "available": true
+        },
+        {
+          "id": "u10",
+          "name": "Kasap Köfte Porsiyon",
+          "note": "7 Adet",
+          "price": 300,
+          "emoji": "🧆",
+          "available": true
+        },
+        {
+          "id": "u11",
+          "name": "Kuzu Şiş Dürüm",
+          "price": 250,
+          "emoji": "🌯",
+          "available": true
+        },
+        {
+          "id": "u12",
+          "name": "Kuzu Şiş Porsiyon",
+          "price": 300,
+          "emoji": "🍢",
+          "available": true
+        },
+        {
+          "id": "u13",
+          "name": "Tavuk Şiş Dürüm",
+          "price": 200,
+          "emoji": "🌯",
+          "available": true
+        },
+        {
+          "id": "u14",
+          "name": "Tavuk Şiş Porsiyon",
+          "price": 250,
+          "emoji": "🍢",
+          "available": true
+        },
+        {
+          "id": "u15",
+          "name": "Kuzu Pirzola Porsiyon",
+          "note": "4 Adet",
+          "price": 400,
+          "emoji": "🍖",
+          "available": true
+        },
+        {
+          "id": "u16",
+          "name": "Tavuk Pirzola Porsiyon",
+          "note": "2 Adet",
+          "price": 300,
+          "emoji": "🍗",
+          "available": true
+        },
+        {
+          "id": "u17",
+          "name": "Tavuk Kanat",
+          "note": "7 Adet",
+          "price": 350,
+          "emoji": "🍗",
+          "available": true
+        }
+      ]
+    },
+    {
+      "id": "doner",
+      "name": "Döner",
+      "icon": "🥙",
+      "items": [
+        {
+          "id": "u18",
+          "name": "Et Döner Dürüm",
+          "price": 220,
+          "emoji": "🌯",
+          "available": true
+        },
+        {
+          "id": "u19",
+          "name": "Et Döner Porsiyon",
+          "price": 300,
+          "emoji": "🥙",
+          "available": true
+        },
+        {
+          "id": "u20",
+          "name": "Tavuk Döner Dürüm",
+          "price": 150,
+          "emoji": "🌯",
+          "available": true
+        },
+        {
+          "id": "u21",
+          "name": "Tavuk Döner Porsiyon",
+          "price": 220,
+          "emoji": "🥙",
+          "available": true
+        },
+        {
+          "id": "u22",
+          "name": "Et İskender",
+          "price": 350,
+          "emoji": "🍛",
+          "available": true
+        },
+        {
+          "id": "u23",
+          "name": "Tavuk İskender",
+          "price": 250,
+          "emoji": "🍛",
+          "available": true
+        }
+      ]
+    },
+    {
+      "id": "tepsi",
+      "name": "Tepsiler",
+      "icon": "🍽️",
+      "items": [
+        {
+          "id": "u24",
+          "name": "2 Kişilik Tepsi",
+          "price": 1300,
+          "emoji": "🍽️",
+          "contents": [
+            "Tavuk Döner (90 gr)",
+            "Adana (1 Adet)",
+            "Tavuk Şiş (1 Adet)",
+            "Kuzu Şiş (1 Adet)",
+            "Köfte (5 Adet)",
+            "Et Döner (80 gr)",
+            "Pilav (2 Adet)"
+          ],
+          "available": true
+        },
+        {
+          "id": "u25",
+          "name": "4 Kişilik Tepsi",
+          "price": 2500,
+          "emoji": "🍽️",
+          "contents": [
+            "Tavuk Döner (140 gr)",
+            "Adana (2 Adet)",
+            "Tavuk Şiş (2 Adet)",
+            "Kuzu Şiş (2 Adet)",
+            "Köfte (10 Adet)",
+            "Et Döner (140 gr)",
+            "Pilav (4 Adet)"
+          ],
+          "available": true
+        }
+      ]
+    },
+    {
+      "id": "tatli",
+      "name": "Tatlılar",
+      "icon": "🍰",
+      "items": [
+        {
+          "id": "u26",
+          "name": "Baklava",
+          "price": 650,
+          "emoji": "🍯",
+          "available": true
+        },
+        {
+          "id": "u27",
+          "name": "Sarma",
+          "note": "kg",
+          "price": 400,
+          "emoji": "🫔",
+          "available": true
+        },
+        {
+          "id": "u28",
+          "name": "Çiğköfte",
+          "note": "kg",
+          "price": 400,
+          "emoji": "🥬",
+          "available": true
+        },
+        {
+          "id": "u29",
+          "name": "Saç Böreği",
+          "price": 80,
+          "emoji": "🥟",
+          "available": true
+        },
+        {
+          "id": "u30",
+          "name": "Saç Böreği",
+          "note": "Kıymalı",
+          "price": 100,
+          "emoji": "🥟",
+          "available": true
+        }
+      ]
+    },
+    {
+      "id": "icecek",
+      "name": "İçecekler",
+      "icon": "🥤",
+      "items": [
+        {
+          "id": "u31",
+          "name": "Su",
+          "note": "Bardak",
+          "price": 5,
+          "emoji": "💧",
+          "available": true
+        },
+        {
+          "id": "u32",
+          "name": "Ayran",
+          "price": 20,
+          "emoji": "🥛",
+          "available": true
+        },
+        {
+          "id": "u33",
+          "name": "Gazoz",
+          "price": 30,
+          "emoji": "🥤",
+          "available": true
+        }
+      ]
+    }
+  ]
+}
