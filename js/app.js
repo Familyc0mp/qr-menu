@@ -106,19 +106,19 @@
   /* ---------- Kategori detayı ---------- */
   function paneHTML(cat, cls) {
     if (!cat) return '<div class="pane empty-pane ' + cls + '" aria-hidden="true"></div>';
-    return '<div class="pane ' + cls + '"' + (cls !== "current" ? ' aria-hidden="true"' : "") + ">" +
+    return '<div class="pane ' + cls + '"' + (cls !== "current" ? ' aria-hidden="true"' : "") + '><div class="pane-inner">' +
       '<div class="section-head"><span aria-hidden="true">' + esc(cat.icon) + "</span>" + esc(cat.name) + "</div>" +
       '<div class="list">' +
       (cat.items.length ? cat.items.map(function (it) { return itemHTML(it, cat); }).join("")
                         : '<p class="empty">Bu kategoride henüz ürün yok.</p>') +
-      "</div></div>";
+      '</div><p class="sign small" data-footer>' + esc((MENU.pages && MENU.pages.footer) || "Afiyet olsun") + "</p></div></div>";
   }
 
   function renderCategory(id) {
     var cat = MENU.categories.filter(function (c) { return c.id === id; })[0];
     if (!cat) { location.replace("#menu"); return false; }
 
-    $("catTitle").textContent = cat.name;
+    $("shellTitle").textContent = MENU.restaurant.name;
     document.title = cat.name + " · " + MENU.restaurant.name;
 
     $("chips").innerHTML = MENU.categories.map(function (c) {
@@ -174,8 +174,7 @@
       if (renderCategory(decodeURIComponent(h.slice(3)))) {
         show("category", keepScroll);
         $("swipeHint").hidden = MENU.categories.length < 2 || localStorage.getItem(HINT_KEY) === "1";
-        var chips = $("chips"), active = chips.querySelector(".active");
-        if (active) chips.scrollLeft = active.offsetLeft - (chips.clientWidth - active.offsetWidth) / 2;
+        centerChips(false);
       }
     } else if (h === "#menu") {
       document.title = "Menü · " + name;
@@ -188,7 +187,6 @@
 
   /* ---------- Parmakla kaydırarak kategori değiştirme ---------- */
   var HINT_KEY = "qrmenu-swipe-hint";
-  var GAP = 24;                          // paneller arası boşluk (CSS ile aynı)
   var busy = false;
   var reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -198,7 +196,44 @@
     return -1;
   }
 
-  function step() { return $("catList").clientWidth + GAP; }
+  function step() { return $("viewport").clientWidth; }
+
+  /* ---------- Üstteki kategori çubuğu: etkin kategori hep ortada ---------- */
+  var chipUser = false, chipTimer = null;
+
+  function chipLeft(i) {
+    var bar = $("chips"), c = bar.children[i];
+    return c ? c.offsetLeft + c.offsetWidth / 2 - bar.clientWidth / 2 : bar.scrollLeft;
+  }
+  function centerChips(smooth) {
+    var i = currentIndex();
+    if (i < 0) return;
+    var bar = $("chips");
+    if (smooth && bar.scrollTo) bar.scrollTo({ left: chipLeft(i), behavior: "smooth" });
+    else bar.scrollLeft = chipLeft(i);
+  }
+  /* Sayfa sürüklenirken çubuk da aynı oranda kayar */
+  function syncChips(offset) {
+    var i = currentIndex(), p = -offset / step(), j = i + (p > 0 ? 1 : -1);
+    if (i < 0 || !p || j < 0 || j >= MENU.categories.length) return;
+    var a = chipLeft(i), b = chipLeft(j);
+    $("chips").scrollLeft = a + (b - a) * Math.min(Math.abs(p), 1);
+  }
+  function stopChipTimer() { chipUser = false; clearTimeout(chipTimer); }
+
+  (function () {
+    var bar = $("chips");
+    var mark = function () { chipUser = true; clearTimeout(chipTimer); };
+    bar.addEventListener("touchstart", mark, { passive: true });
+    bar.addEventListener("pointerdown", mark);
+    bar.addEventListener("wheel", mark, { passive: true });
+    /* Kullanıcı çubuğu elle kaydırdıysa: 5 sn bekle, sonra bulunduğu kategoriye yumuşakça dön */
+    bar.addEventListener("scroll", function () {
+      if (!chipUser) return;
+      clearTimeout(chipTimer);
+      chipTimer = setTimeout(function () { chipUser = false; centerChips(true); }, 5000);
+    }, { passive: true });
+  })();
 
   /* offset: 0 = şimdiki kategori ortada; + sağa (önceki görünür), - sola (sonraki görünür) */
   function moveTrack(offset, ms) {
@@ -219,6 +254,8 @@
     var done = function () { location.replace(target); };
     if (reduceMotion) { done(); return true; }
     moveTrack(-dir * step(), ms || 280);
+    var bar = $("chips");
+    if (bar.scrollTo) bar.scrollTo({ left: chipLeft(i), behavior: "smooth" });
     var t = $("track"), fired = false;
     var finish = function () { if (fired) return; fired = true; t.removeEventListener("transitionend", finish); done(); };
     t.addEventListener("transitionend", finish);
@@ -227,12 +264,12 @@
   }
 
   (function () {
-    var area = $("category");
+    var area = $("viewport");
     var sx = 0, sy = 0, dx = 0, axis = null, active = false, lastX = 0, lastT = 0, vx = 0;
 
     area.addEventListener("touchstart", function (e) {
       active = false;
-      if (!MENU || busy || e.touches.length !== 1 || e.target.closest(".chips, .topbar")) return;
+      if (!MENU || busy || e.touches.length !== 1) return;
       var t = e.touches[0];
       sx = lastX = t.clientX; sy = t.clientY; lastT = Date.now(); dx = 0; vx = 0; axis = null; active = true;
     }, { passive: true });
@@ -245,12 +282,14 @@
       }
       if (axis !== "x") return;
       if (e.cancelable) e.preventDefault();      // yatay harekette sayfa dikey kaymasın
+      stopChipTimer();
       var now = Date.now();
       if (now > lastT) vx = 0.8 * ((t.clientX - lastX) / (now - lastT)) + 0.2 * vx;
       lastX = t.clientX; lastT = now;
       dx = ddx;
       var i = currentIndex(), atEdge = (dx > 0 && i <= 0) || (dx < 0 && i >= MENU.categories.length - 1);
       moveTrack(atEdge ? dx * 0.3 : dx, 0);       // parmağı birebir takip eder; uçlarda esner
+      if (!atEdge) syncChips(dx);
     }, { passive: false });
 
     function end() {
@@ -266,10 +305,11 @@
         if (goCategory(dir, ms)) return;
       }
       moveTrack(0, 260);                          // yeterince kaydırılmadı: geri yerine otur
+      centerChips(true);
     }
     area.addEventListener("touchend", end);
     area.addEventListener("touchcancel", end);
-    window.addEventListener("resize", function () { if (!busy) moveTrack(0, 0); });
+    window.addEventListener("resize", function () { if (!busy) { moveTrack(0, 0); centerChips(false); } });
   })();
 
   $("pager").addEventListener("click", function (e) {

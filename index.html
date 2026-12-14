@@ -54,20 +54,27 @@
     </div>
   </section>
 
-  <!-- 3) KATEGORİ DETAYI -->
-  <section id="category" class="screen" hidden aria-label="Kategori">
-    <header class="topbar">
-      <a href="#menu" class="icon-btn" aria-label="Kategorilere dön">←</a>
-      <h2 class="topbar-title" id="catTitle"></h2>
-      <span class="icon-btn ghost"></span>
+  <!-- 3) KATEGORİ DETAYI: üst ve alt sabit, ortası parmakla kayar -->
+  <section id="category" class="screen shell" hidden aria-label="Kategori">
+    <header class="shell-top">
+      <div class="shell-bar">
+        <a href="#menu" class="home-btn" aria-label="Tüm kategorilere dön">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.2 12 4l9 7.2"/><path d="M5.5 9.5V20h4.5v-5.5h4V20h4.5V9.5"/></svg>
+        </a>
+        <h2 class="shell-title" id="shellTitle">Yıldız Lezzet Günleri</h2>
+        <span class="home-btn ghost" aria-hidden="true"></span>
+      </div>
+      <nav class="chips centered" id="chips" aria-label="Kategoriler"></nav>
     </header>
-    <nav class="chips" id="chips" aria-label="Kategoriler"></nav>
-    <div class="container">
-      <p class="swipe-hint" id="swipeHint" hidden><span aria-hidden="true">👈</span> Kategoriler arasında geçmek için sağa-sola kaydırın <span aria-hidden="true">👉</span></p>
-      <div id="catList" class="swipe-pane"></div>
-      <nav class="pager" id="pager" aria-label="Önceki ve sonraki kategori"></nav>
-      <a href="#menu" class="btn btn-outline">Tüm Kategoriler</a>
+
+    <div class="viewport" id="viewport">
+      <div id="catList" class="track-wrap"></div>
     </div>
+
+    <footer class="shell-bottom">
+      <p class="swipe-hint" id="swipeHint" hidden>👈 Kategoriler arasında geçmek için sağa-sola kaydırın 👉</p>
+      <nav class="pager" id="pager" aria-label="Önceki ve sonraki kategori"></nav>
+    </footer>
   </section>
 
   <!-- Fotoğraf büyütme -->
