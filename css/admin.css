@@ -70,7 +70,12 @@ textarea { resize: vertical; }
 .login-card label:not(.check) { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; font-size: 13px; font-weight: 800; color: var(--muted); }
 .login-card .btn { margin-top: 6px; }
 .error { color: var(--accent); font-weight: 700; background: #fbeceb; padding: 10px 12px; border-radius: 10px; }
-.help { margin-top: 16px; font-size: 14px; }
+.help { margin-top: 6px; font-size: 14px; font-weight: 400; }
+.step { margin: 14px 0 10px; font-weight: 800; }
+.login-card .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+.small-link { text-align: center; font-size: 14px; margin-top: 14px; }
+.tiny { font-size: 12.5px; margin-top: 14px; }
+.login-card label small { font-weight: 600; }
 .help summary { cursor: pointer; font-weight: 800; }
 .help ol { padding-left: 20px; }
 .help li { margin-bottom: 4px; }

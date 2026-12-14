@@ -15,35 +15,63 @@
 
   <!-- GİRİŞ -->
   <section id="login" class="login">
-    <form id="loginForm" class="login-card" autocomplete="off">
+    <!-- Şifreyle giriş -->
+    <form id="pwForm" class="login-card" hidden>
       <h1>Yönetim Paneli</h1>
-      <p class="muted">Menüdeki değişiklikler GitHub deposuna kaydedilir ve yaklaşık 1 dakika içinde sitede görünür.</p>
-
-      <label>GitHub kullanıcı adı
-        <input id="lgOwner" required spellcheck="false" autocapitalize="off">
+      <p class="muted">Devam etmek için şifrenizi girin.</p>
+      <label>Şifre
+        <input id="pwInput" type="password" required autocomplete="current-password" autofocus>
       </label>
-      <label>Depo adı
-        <input id="lgRepo" required spellcheck="false" autocapitalize="off">
-      </label>
-      <label>Erişim anahtarı (token)
-        <input id="lgToken" type="password" required spellcheck="false" autocapitalize="off" placeholder="github_pat_…">
-      </label>
-      <label class="check"><input id="lgRemember" type="checkbox" checked> Bu cihazda beni hatırla</label>
-
+      <label class="check"><input id="pwRemember" type="checkbox" checked> Bu cihazda beni hatırla</label>
       <button class="btn primary block" type="submit">Giriş Yap</button>
-      <button class="btn ghost block" type="button" id="localBtn" hidden>Yerel önizleme (yayınlamadan dene)</button>
-      <p id="lgError" class="error" hidden></p>
+      <button class="btn ghost block" type="button" data-local hidden>Yerel önizleme (yayınlamadan dene)</button>
+      <p class="error" data-error hidden></p>
+      <p class="small-link"><a href="#" id="toSetup">Şifreyi değiştir / kurulumu yenile</a></p>
+    </form>
 
-      <details class="help">
-        <summary>Erişim anahtarı nasıl alınır?</summary>
-        <ol>
-          <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained token oluştur</a> sayfasını açın.</li>
-          <li><b>Repository access</b> bölümünde <b>Only select repositories</b> seçip yalnızca menü deposunu seçin.</li>
-          <li><b>Permissions → Contents</b> iznini <b>Read and write</b> yapın.</li>
-          <li>Oluşturulan anahtarı kopyalayıp buraya yapıştırın.</li>
-        </ol>
-        <p class="muted">Anahtar yalnızca bu tarayıcıda saklanır, başka hiçbir yere gönderilmez (yalnızca GitHub'a).</p>
-      </details>
+    <!-- İlk kurulum -->
+    <form id="setupForm" class="login-card" hidden autocomplete="off">
+      <h1>Panel Kurulumu</h1>
+      <p class="muted">Bu işlem <b>yalnızca bir kez</b> yapılır. Sonrasında panele her cihazdan sadece şifreyle girersiniz.</p>
+
+      <div class="step"><b>1.</b> GitHub erişim anahtarı
+        <details class="help">
+          <summary>Anahtar nasıl alınır?</summary>
+          <ol>
+            <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained token oluştur</a> sayfasını açın.</li>
+            <li><b>Expiration</b> için uzun bir süre seçin (örn. 1 yıl).</li>
+            <li><b>Repository access</b> → <b>Only select repositories</b> → menü deposunu seçin.</li>
+            <li><b>Permissions → Contents</b> iznini <b>Read and write</b> yapın.</li>
+            <li>Oluşan anahtarı kopyalayıp aşağıya yapıştırın.</li>
+          </ol>
+        </details>
+      </div>
+      <div class="grid-2">
+        <label>GitHub kullanıcı adı
+          <input id="stOwner" required spellcheck="false" autocapitalize="off">
+        </label>
+        <label>Depo adı
+          <input id="stRepo" required spellcheck="false" autocapitalize="off">
+        </label>
+      </div>
+      <label>Erişim anahtarı (token)
+        <input id="stToken" type="password" required spellcheck="false" autocapitalize="off" placeholder="github_pat_…">
+      </label>
+
+      <div class="step"><b>2.</b> Panel şifresi belirleyin</div>
+      <label>Şifre <small>(en az 10 karakter)</small>
+        <input id="stPw" type="password" required minlength="10" autocomplete="new-password">
+      </label>
+      <label>Şifre (tekrar)
+        <input id="stPw2" type="password" required minlength="10" autocomplete="new-password">
+      </label>
+
+      <button class="btn primary block" type="submit">Kurulumu Tamamla</button>
+      <button class="btn ghost block" type="button" data-local hidden>Yerel önizleme (yayınlamadan dene)</button>
+      <button class="btn ghost block" type="button" id="toPw" hidden>← Şifreyle girişe dön</button>
+      <p class="error" data-error hidden></p>
+      <p class="muted tiny">Anahtar, belirlediğiniz şifreyle şifrelenerek depoya kaydedilir; şifre hiçbir yere kaydedilmez.
+        Şifreyi unutursanız kurulumu yeni bir anahtarla yenilemeniz yeterlidir.</p>
     </form>
   </section>
 

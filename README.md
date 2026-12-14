@@ -25,12 +25,16 @@ Menüyü yönetmek için **https://familyc0mp.github.io/qr-menu/admin.html** adr
 
 Değişiklikler **Yayınla** düğmesiyle tek seferde GitHub'a kaydedilir ve yaklaşık 1 dakika içinde sitede görünür.
 
-### Giriş için erişim anahtarı (bir kez yapılır)
+### Giriş
 
-1. https://github.com/settings/personal-access-tokens/new adresinde yeni bir *fine-grained token* oluşturun.
-2. **Repository access → Only select repositories** ile yalnızca `qr-menu` deposunu seçin.
-3. **Permissions → Contents** iznini **Read and write** yapın.
-4. Anahtarı panelin giriş ekranına yapıştırın. Anahtar yalnızca o tarayıcıda saklanır.
+Panele **yalnızca şifreyle** girilir. İlk açılışta bir kez kurulum yapılır:
+
+1. https://github.com/settings/personal-access-tokens/new adresinde yeni bir *fine-grained token* oluşturun
+   (Expiration: uzun bir süre; Repository access: yalnızca `qr-menu`; Permissions → Contents: **Read and write**).
+2. Panelin kurulum ekranına bu anahtarı yapıştırın ve en az 10 karakterlik bir şifre belirleyin.
+
+Anahtar, şifreyle (PBKDF2 + AES-256-GCM) şifrelenerek `data/admin-key.json` dosyasına kaydedilir; şifrenin kendisi hiçbir yere kaydedilmez.
+Şifreyi değiştirmek ya da süresi dolan anahtarı yenilemek için giriş ekranındaki **Şifreyi değiştir / kurulumu yenile** bağlantısını kullanın.
 
 ## Menü verisi
 

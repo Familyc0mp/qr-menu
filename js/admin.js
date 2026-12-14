@@ -586,6 +586,10 @@
   });
 
   /* ---------- Giriş ---------- */
+  var KEY_PATH = "data/admin-key.json";   // şifreyle kilitlenmiş erişim anahtarı
+  var ITER = 600000;
+  var keyBlob = null;
+
   function start(data) {
     S.data = data;
     S.saved = JSON.stringify(data);
@@ -600,36 +604,132 @@
     catch (e) { return null; }
   }
 
-  function connect(owner, repo, token, remember) {
-    var err = $("lgError");
-    err.hidden = true;
-    var submit = $("loginForm").querySelector("button[type=submit]");
-    submit.disabled = true;
-    submit.textContent = "Bağlanıyor…";
-    var client = new window.GH.Client(owner, repo, token);
+  function saveCreds(creds, remember) {
+    localStorage.removeItem(STORE);
+    sessionStorage.removeItem(STORE);
+    (remember ? localStorage : sessionStorage).setItem(STORE, JSON.stringify(creds));
+  }
+
+  /* --- Şifreleme (tarayıcının kendi WebCrypto'su: PBKDF2 + AES-GCM) --- */
+  function b64(buf) {
+    var s = "", a = new Uint8Array(buf);
+    for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]);
+    return btoa(s);
+  }
+  function unb64(str) {
+    var bin = atob(str), a = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+    return a;
+  }
+  function deriveKey(pw, salt, iter) {
+    return crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"])
+      .then(function (k) {
+        return crypto.subtle.deriveKey({ name: "PBKDF2", salt: salt, iterations: iter, hash: "SHA-256" },
+          k, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+      });
+  }
+  function encryptCreds(creds, pw) {
+    var salt = crypto.getRandomValues(new Uint8Array(16));
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    return deriveKey(pw, salt, ITER).then(function (key) {
+      return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, new TextEncoder().encode(JSON.stringify(creds)));
+    }).then(function (ct) {
+      return { v: 1, kdf: "PBKDF2-SHA256", iter: ITER, salt: b64(salt), iv: b64(iv), data: b64(ct) };
+    });
+  }
+  function decryptCreds(blob, pw) {
+    return deriveKey(pw, unb64(blob.salt), blob.iter).then(function (key) {
+      return crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(blob.iv) }, key, unb64(blob.data));
+    }).then(function (pt) {
+      return JSON.parse(new TextDecoder().decode(pt));
+    }, function () {
+      throw new Error("Şifre yanlış.");
+    });
+  }
+
+  /* --- Ekranlar --- */
+  function showForm(id) {
+    $("login").hidden = false;
+    $("pwForm").hidden = id !== "pwForm";
+    $("setupForm").hidden = id !== "setupForm";
+    $("toPw").hidden = !keyBlob;
+    var first = $(id).querySelector("input:not([type=checkbox])");
+    if (first && !first.value) setTimeout(function () { first.focus(); }, 50);
+  }
+
+  function busy(form, on, text) {
+    var b = form.querySelector("button[type=submit]");
+    if (!b.dataset.label) b.dataset.label = b.textContent;
+    b.disabled = on;
+    b.textContent = on ? text : b.dataset.label;
+  }
+
+  function showError(form, msg) {
+    var e = form.querySelector("[data-error]");
+    e.textContent = msg || "";
+    e.hidden = !msg;
+  }
+
+  /* Depoya bağlanıp menüyü yükler */
+  function openWith(creds) {
+    var client = new window.GH.Client(creds.owner, creds.repo, creds.token);
     return client.connect()
       .then(function () { return client.readText(DATA_PATH); })
       .then(function (text) {
-        var creds = JSON.stringify({ owner: owner, repo: repo, token: token });
-        localStorage.removeItem(STORE);
-        sessionStorage.removeItem(STORE);
-        (remember ? localStorage : sessionStorage).setItem(STORE, creds);
         S.client = client;
         S.local = false;
         start(JSON.parse(text));
-      })
-      .catch(function (e) {
-        err.textContent = e.message;
-        err.hidden = false;
-        $("login").hidden = false;
-      })
-      .then(function () { submit.disabled = false; submit.textContent = "Giriş Yap"; });
+      });
   }
 
-  $("loginForm").addEventListener("submit", function (e) {
+  $("pwForm").addEventListener("submit", function (e) {
     e.preventDefault();
-    connect($("lgOwner").value.trim(), $("lgRepo").value.trim(), $("lgToken").value.trim(), $("lgRemember").checked);
+    var form = this, remember = $("pwRemember").checked;
+    showError(form, "");
+    busy(form, true, "Kontrol ediliyor…");
+    decryptCreds(keyBlob, $("pwInput").value)
+      .then(function (creds) {
+        return openWith(creds).then(function () { saveCreds(creds, remember); });
+      })
+      .catch(function (err) {
+        var msg = err.message;
+        if (err.status === 401) msg = "GitHub erişim anahtarının süresi dolmuş ya da iptal edilmiş. \"Kurulumu yenile\" ile yeni bir anahtar girin.";
+        showError(form, msg);
+        $("pwInput").select();
+      })
+      .then(function () { busy(form, false); });
   });
+
+  $("setupForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var form = this;
+    var creds = { owner: $("stOwner").value.trim(), repo: $("stRepo").value.trim(), token: $("stToken").value.trim() };
+    var pw = $("stPw").value;
+    showError(form, "");
+    if (pw.length < 10) { showError(form, "Şifre en az 10 karakter olmalı."); return; }
+    if (pw !== $("stPw2").value) { showError(form, "Şifreler birbiriyle aynı değil."); return; }
+
+    busy(form, true, "Kuruluyor…");
+    var client = new window.GH.Client(creds.owner, creds.repo, creds.token);
+    client.connect()
+      .then(function () { return encryptCreds(creds, pw); })
+      .then(function (blob) {
+        keyBlob = blob;
+        return client.commit("Yönetim paneli giriş anahtarı güncellendi",
+          [{ path: KEY_PATH, content: JSON.stringify(blob, null, 2) + "\n", encoding: "utf-8" }], []);
+      })
+      .then(function () { return openWith(creds); })
+      .then(function () {
+        saveCreds(creds, false);
+        form.reset();
+        toast("Kurulum tamamlandı. Bundan sonra panele sadece şifrenizle girebilirsiniz.", "ok");
+      })
+      .catch(function (err) { showError(form, err.message); })
+      .then(function () { busy(form, false); });
+  });
+
+  $("toSetup").addEventListener("click", function (e) { e.preventDefault(); showForm("setupForm"); });
+  $("toPw").addEventListener("click", function () { showForm("pwForm"); });
 
   $("logoutBtn").addEventListener("click", function () {
     if (isDirty() && !confirm("Yayınlanmamış değişiklikler kaybolacak. Çıkılsın mı?")) return;
@@ -639,27 +739,42 @@
     location.reload();
   });
 
+  /* Yerel önizleme: yalnızca bilgisayarda (localhost) */
   var isLocalHost = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-  $("localBtn").hidden = !isLocalHost;
-  $("localBtn").addEventListener("click", function () {
-    fetch(DATA_PATH + "?t=" + Date.now(), { cache: "no-store" })
-      .then(function (r) { return r.json(); })
-      .then(function (d) { S.local = true; start(d); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-local]"), function (b) {
+    b.hidden = !isLocalHost;
+    b.addEventListener("click", function () {
+      fetch(DATA_PATH + "?t=" + Date.now(), { cache: "no-store" })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { S.local = true; start(d); });
+    });
   });
 
-  /* Varsayılan depo bilgisi: site *.github.io üzerindeyse adresten çıkar */
   (function init() {
-    var creds = readCreds();
-    var owner = "", repo = "";
+    /* Depo bilgisi: site *.github.io üzerindeyse adresten çıkar */
     if (/\.github\.io$/.test(location.hostname)) {
-      owner = location.hostname.split(".")[0];
-      repo = location.pathname.split("/")[1] || location.hostname;
+      $("stOwner").value = location.hostname.split(".")[0];
+      $("stRepo").value = location.pathname.split("/")[1] || location.hostname;
     }
-    $("lgOwner").value = (creds && creds.owner) || owner;
-    $("lgRepo").value = (creds && creds.repo) || repo;
+
+    var creds = readCreds();
     if (creds && creds.token) {
       $("login").hidden = true;
-      connect(creds.owner, creds.repo, creds.token, !!localStorage.getItem(STORE));
+      openWith(creds).catch(function () {
+        localStorage.removeItem(STORE);
+        sessionStorage.removeItem(STORE);
+        location.reload();
+      });
+      return;
     }
+
+    $("login").hidden = true;
+    fetch(KEY_PATH + "?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; })
+      .then(function (blob) {
+        keyBlob = blob && blob.data ? blob : null;
+        showForm(keyBlob ? "pwForm" : "setupForm");
+      });
   })();
 })();
