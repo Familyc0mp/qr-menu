@@ -32,6 +32,7 @@
       <div class="ornament" aria-hidden="true"><span></span><i>◆</i><span></span></div>
       <p class="lead">Çorbadan ızgaraya, dönerden tatlıya…<br>Menümüzü keşfetmek için dokunun.</p>
       <a href="#menu" class="btn">Menüyü Görüntüle <span aria-hidden="true">→</span></a>
+      <section id="showcase" class="showcase" hidden aria-label="Öne çıkanlar"></section>
       <p class="sign">Afiyet olsun</p>
     </div>
   </section>
@@ -67,6 +68,13 @@
       <a href="#menu" class="btn btn-outline">Tüm Kategoriler</a>
     </div>
   </section>
+
+  <!-- Fotoğraf büyütme -->
+  <div id="lightbox" class="lightbox" hidden role="dialog" aria-label="Ürün fotoğrafı">
+    <button class="lb-close" aria-label="Kapat">✕</button>
+    <img id="lbImg" alt="">
+    <p id="lbCaption"></p>
+  </div>
 
   <script src="js/menu-data.js"></script>
   <script src="js/app.js"></script>

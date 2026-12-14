@@ -35,3 +35,12 @@ Ardından tarayıcıda http://localhost:5173 adresini açın.
 
 Canlı adres için herhangi bir QR kod oluşturucuyla kod üretip masalara koyabilirsiniz.
 Adres değişmediği sürece menüyü güncellemek için QR kodu yeniden basmanız gerekmez.
+
+## Ürün fotoğrafları
+
+Fotoğrafları `img/` klasörüne koymanız yeterli; hangi ürünün hangi dosya adını beklediği [`img/README.md`](img/README.md) dosyasında listelenir.
+Fotoğrafı olmayan ürünlerde emoji görünür. Fotoğrafa dokunulduğunda büyütülerek açılır.
+
+## Öne Çıkanlar
+
+`js/menu-data.js` içinde `highlight: true` olan kategori, hoş geldiniz ekranında vitrin olarak ve kategori sayfasında en üstte vurgulu kart olarak gösterilir.
