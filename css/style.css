@@ -1,0 +1,172 @@
+:root {
+  --paper: #fbf6ec;
+  --card: #fffdf8;
+  --ink: #1f2a44;
+  --muted: #6b6455;
+  --accent: #c8423b;
+  --line: #e7dcc7;
+  --radius: 16px;
+  --shadow: 0 2px 10px rgba(31, 42, 68, .07);
+  --head: "Oswald", "Arial Narrow", sans-serif;
+  --body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body { margin: 0; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.screen { min-height: 100vh; min-height: 100dvh; animation: fade .35s ease; }
+@keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.container { max-width: 640px; margin: 0 auto; padding: 16px 16px calc(32px + env(safe-area-inset-bottom)); }
+
+/* ---------- Hoş geldiniz ---------- */
+#welcome {
+  display: flex; align-items: center; justify-content: center;
+  padding: 32px 24px;
+  background:
+    radial-gradient(circle at 50% 30%, rgba(255,255,255,.8), transparent 60%),
+    var(--paper);
+}
+.welcome-inner { text-align: center; max-width: 420px; width: 100%; }
+.crest { width: 96px; height: 96px; fill: var(--ink); margin-bottom: 8px; }
+.eyebrow {
+  margin: 0; color: var(--accent);
+  font-family: var(--head); font-size: 20px; letter-spacing: .25em; text-transform: uppercase;
+}
+.brand {
+  margin: 6px 0 0; font-family: var(--head); font-weight: 600;
+  font-size: clamp(38px, 11vw, 56px); line-height: 1.05; letter-spacing: .02em; text-transform: uppercase;
+}
+.ornament { display: flex; align-items: center; gap: 10px; margin: 18px auto; max-width: 260px; color: var(--ink); }
+.ornament span { flex: 1; height: 2px; background: var(--ink); border-radius: 2px; }
+.ornament i { font-style: normal; font-size: 12px; }
+.lead { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 52px; padding: 0 28px; border-radius: 999px;
+  background: var(--ink); color: #fff; text-decoration: none;
+  font-weight: 800; font-size: 17px; box-shadow: 0 6px 18px rgba(31,42,68,.25);
+  transition: transform .15s ease;
+}
+.btn:active { transform: scale(.97); }
+.btn-outline {
+  display: flex; margin: 24px auto 0; max-width: 260px;
+  background: transparent; color: var(--ink); border: 2px solid var(--ink); box-shadow: none;
+}
+.sign { margin: 36px 0 0; font-family: var(--head); font-size: 22px; letter-spacing: .12em; text-transform: uppercase; }
+.sign.small { text-align: center; font-size: 16px; color: var(--muted); }
+
+/* ---------- Üst bar ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
+  background: rgba(251, 246, 236, .94); backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar-title {
+  margin: 0; font-family: var(--head); font-weight: 600; font-size: 22px;
+  letter-spacing: .06em; text-transform: uppercase; text-align: center;
+}
+.icon-btn {
+  width: 44px; height: 44px; flex: 0 0 44px;
+  display: grid; place-items: center; border-radius: 50%;
+  color: var(--ink); text-decoration: none; font-size: 22px; font-weight: 700;
+}
+.icon-btn:not(.ghost):active { background: var(--line); }
+
+/* ---------- Arama ---------- */
+.search {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 999px;
+  padding: 0 16px; min-height: 48px; margin-bottom: 18px; box-shadow: var(--shadow);
+}
+.search input {
+  flex: 1; border: 0; outline: 0; background: transparent;
+  font: inherit; font-size: 16px; color: var(--ink); min-width: 0;
+}
+
+/* ---------- Kategori ızgarası ---------- */
+.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+@media (min-width: 520px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+.cat-card {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  min-height: 132px; padding: 16px 10px; text-align: center;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow); color: var(--ink); text-decoration: none;
+  transition: transform .15s ease, border-color .15s ease;
+}
+.cat-card:active { transform: scale(.97); border-color: var(--accent); }
+.cat-card .emoji { font-size: 40px; line-height: 1.1; }
+.cat-card .name { font-family: var(--head); font-weight: 600; font-size: 19px; letter-spacing: .04em; text-transform: uppercase; }
+.cat-card .count { font-size: 13px; color: var(--muted); }
+
+/* ---------- Kategori çipleri ---------- */
+.chips {
+  position: sticky; top: calc(65px + env(safe-area-inset-top)); z-index: 9;
+  display: flex; gap: 8px; overflow-x: auto; padding: 10px 12px;
+  background: rgba(251, 246, 236, .94); backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line); scrollbar-width: none;
+}
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px;
+  min-height: 38px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--card);
+  color: var(--ink); text-decoration: none; font-weight: 700; font-size: 14px; white-space: nowrap;
+}
+.chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* ---------- Ürün listesi ---------- */
+.list { display: flex; flex-direction: column; gap: 10px; }
+.section-head {
+  display: flex; align-items: center; gap: 10px; margin: 6px 0 4px;
+  color: var(--accent); font-family: var(--head); font-weight: 600; font-size: 22px;
+  letter-spacing: .06em; text-transform: uppercase;
+}
+.section-head::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+.item {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  padding: 14px 16px; background: var(--card);
+  border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.item-main { min-width: 0; }
+.item h3 { margin: 0; font-size: 17px; font-weight: 800; }
+.item .note {
+  display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px;
+  background: #f1e9d8; color: var(--muted); font-size: 12px; font-weight: 700; vertical-align: 2px;
+}
+.item .cat-label { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+.price { flex: 0 0 auto; font-weight: 800; font-size: 18px; color: var(--ink); white-space: nowrap; }
+.price small { font-size: 14px; font-weight: 700; color: var(--muted); margin-left: 2px; }
+
+.contents { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.contents li {
+  font-size: 13px; padding: 4px 10px; border-radius: 999px;
+  background: #f1e9d8; color: var(--ink);
+}
+.item.featured { flex-direction: column; }
+.item.featured .price { font-size: 22px; color: var(--accent); }
+
+.item.soldout { opacity: .55; }
+.item.soldout .price::after { content: " · Tükendi"; font-size: 13px; color: var(--accent); }
+
+.empty { text-align: center; color: var(--muted); padding: 32px 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .screen { animation: none; }
+  .btn, .cat-card { transition: none; }
+}
