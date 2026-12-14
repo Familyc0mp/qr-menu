@@ -28,7 +28,11 @@
           "name": "Hamsi Tava",
           "price": 300,
           "emoji": "🐟",
-          "available": true
+          "available": true,
+          "discount": {
+            "type": "price",
+            "value": 50
+          }
         },
         {
           "id": "u2",
