@@ -32,7 +32,8 @@
           "discount": {
             "type": "price",
             "value": 50
-          }
+          },
+          "image": "img/u1-mxnoabli.jpg"
         },
         {
           "id": "u2",
