@@ -35,7 +35,7 @@
           "name": "İstavrit",
           "price": 200,
           "emoji": "🐟",
-          "available": false,
+          "available": true,
           "image": "img/u2-mxomi5v9.jpg"
         },
         {
