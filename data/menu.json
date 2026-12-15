@@ -26,21 +26,16 @@
         {
           "id": "u1",
           "name": "Hamsi Tava",
-          "price": 350,
+          "price": 300,
           "emoji": "🐟",
-          "available": true,
-          "image": "img/u1-mxnoabli.jpg",
-          "discount": {
-            "type": "price",
-            "value": 300
-          }
+          "available": true
         },
         {
           "id": "u2",
           "name": "İstavrit",
           "price": 200,
           "emoji": "🐟",
-          "available": false
+          "available": true
         },
         {
           "id": "u3",
